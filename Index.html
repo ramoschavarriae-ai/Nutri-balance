@@ -1,0 +1,271 @@
+
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NutriBalance" />
+  <title>NutriBalance</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --green: #34d399; --blue: #60a5fa; --purple: #a78bfa;
+      --red: #f87171; --bg: #0a0a1a; --card: rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.08); --text: #e2e8f0;
+      --muted: rgba(255,255,255,0.4);
+    }
+    html, body { height: 100%; background: var(--bg); color: #fff; font-family: 'DM Sans', sans-serif; overscroll-behavior: none; }
+    body { background: linear-gradient(135deg, #0a0a1a 0%, #0d1117 50%, #0a0f1e 100%); min-height: 100vh; padding-bottom: 80px; }
+    .header { padding: 32px 20px 0; text-align: center; }
+    .header h1 { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; background: linear-gradient(90deg, #34d399, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .header p { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .tabs { display: flex; gap: 6px; padding: 16px; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { flex: 0 0 auto; padding: 9px 18px; border-radius: 20px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; font-family: 'Syne', sans-serif; transition: all 0.2s; }
+    .tab-btn.active { background: linear-gradient(90deg, #34d399, #60a5fa); color: #000; }
+    .tab-btn:not(.active) { background: rgba(255,255,255,0.07); color: var(--muted); }
+    .section { padding: 0 16px; display: none; }
+    .section.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 16px; backdrop-filter: blur(10px); }
+    .card-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 14px; color: var(--text); }
+    .summary-grid { display: flex; justify-content: space-around; align-items: center; }
+    .stat-box { text-align: center; }
+    .stat-num { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .ring-wrap { position: relative; display: inline-block; }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center; }
+    .ring-val { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+    .ring-sub { font-size: 11px; color: var(--muted); }
+    .water-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .water-label { font-weight: 700; font-size: 14px; color: var(--blue); font-family: 'Syne', sans-serif; }
+    .water-count { font-size: 13px; color: var(--muted); }
+    .water-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .water-btn { width: 38px; height: 46px; border-radius: 10px; border: none; cursor: pointer; font-size: 18px; transition: all 0.2s; }
+    .water-btn.filled { background: linear-gradient(180deg, #60a5fa, #3b82f6); box-shadow: 0 4px 12px rgba(59,130,246,0.4); transform: scale(1.05); }
+    .water-btn:not(.filled) { background: rgba(255,255,255,0.08); }
+    .water-done { margin-top: 10px; font-size: 12px; color: #86efac; font-weight: 600; display: none; }
+    .tip-card { background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(5,150,105,0.1)); border: 1px solid rgba(16,185,129,0.2); border-radius: 14px; padding: 14px 16px; font-size: 13px; color: #a7f3d0; line-height: 1.6; margin-bottom: 16px; }
+    .pill { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: rgba(255,255,255,0.05); border-radius: 12px; margin-bottom: 8px; font-size: 13px; }
+    .pill-cal { font-weight: 700; }
+    .pill-remove { background: none; border: none; color: rgba(255,255,255,0.3); cursor: pointer; font-size: 18px; padding: 0 4px; }
+    .inp { width: 100%; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 12px 14px; color: #fff; font-size: 14px; outline: none; font-family: 'DM Sans', sans-serif; }
+    .inp::placeholder { color: var(--muted); }
+    textarea.inp { min-height: 100px; resize: vertical; }
+    .btn { border: none; border-radius: 12px; padding: 12px 20px; font-weight: 700; font-size: 14px; cursor: pointer; font-family: 'Syne', sans-serif; transition: transform 0.1s; width: 100%; margin-top: 10px; }
+    .btn:active { transform: scale(0.97); }
+    .btn-green { background: linear-gradient(90deg, #34d399, #22c55e); color: #000; }
+    .btn-blue { background: linear-gradient(90deg, #60a5fa, #3b82f6); color: #fff; }
+    .btn-purple { background: linear-gradient(90deg, #a78bfa, #8b5cf6); color: #fff; }
+    .btn-sm { width: auto; flex: 1; font-size: 13px; padding: 10px 14px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+    .ai-result { margin-top: 14px; border-radius: 14px; padding: 16px; }
+    .ai-result.green { background: rgba(52,211,153,0.1); border: 1px solid rgba(52,211,153,0.2); }
+    .ai-result.purple { background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.2); }
+    .ai-result-name { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .ai-result-cal { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; }
+    .ai-result-macros { display: flex; gap: 12px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .ai-result-tip { margin-top: 10px; font-size: 12px; color: #a7f3d0; font-style: italic; }
+    .ai-result-breakdown { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .photo-preview { width: 100%; border-radius: 12px; margin-top: 12px; max-height: 200px; object-fit: cover; display: none; }
+    .loading { text-align: center; padding: 20px; color: var(--blue); display: none; }
+    .search-wrap { position: relative; margin-bottom: 10px; }
+    .search-results { position: relative; z-index: 10; background: #1a1a2e; border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; margin-top: 6px; overflow: hidden; display: none; }
+    .search-item { padding: 12px 14px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 13px; transition: background 0.15s; }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover, .search-item:active { background: rgba(52,211,153,0.1); }
+    .search-item-name { font-weight: 600; color: #fff; }
+    .search-item-cal { font-size: 12px; color: #34d399; margin-top: 2px; }
+    .search-item-macros { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .search-loading { padding: 14px; text-align: center; color: var(--blue); font-size: 13px; display: none; }
+    .cal-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cal-day { width: 40px; height: 46px; border-radius: 10px; border: 2px solid transparent; cursor: pointer; font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; transition: all 0.15s; }
+    .cal-day.empty { background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.25); }
+    .cal-day.good { background: rgba(52,211,153,0.2); color: #34d399; }
+    .cal-day.over { background: rgba(239,68,68,0.2); color: #f87171; }
+    .cal-day.selected { border-color: #34d399; }
+    .cal-day .month-lbl { font-size: 9px; opacity: 0.7; }
+    .cal-legend { display: flex; gap: 16px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+    .cal-legend span { display: flex; align-items: center; gap: 4px; }
+    .detail-stats { display: flex; justify-content: space-around; margin-bottom: 14px; }
+    .ex-pill { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: rgba(255,255,255,0.05); border-radius: 12px; margin-bottom: 8px; font-size: 13px; }
+    .ex-add-btn { background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.3); border-radius: 8px; padding: 4px 12px; color: #34d399; font-size: 15px; cursor: pointer; font-weight: 700; }
+    .inp-row { display: flex; gap: 10px; }
+    .inp-row .inp { flex: 1; }
+    .empty-state { color: var(--muted); font-size: 13px; padding: 8px 0; }
+    #install-banner { display: none; position: fixed; bottom: 80px; left: 16px; right: 16px; background: linear-gradient(135deg, #34d399, #60a5fa); border-radius: 16px; padding: 14px 18px; z-index: 100; box-shadow: 0 8px 32px rgba(52,211,153,0.3); }
+    #install-banner p { color: #000; font-weight: 700; font-size: 13px; margin-bottom: 10px; }
+    .banner-btns { display: flex; gap: 8px; }
+    .banner-btns button { flex: 1; border: none; border-radius: 10px; padding: 10px; font-weight: 700; font-size: 13px; cursor: pointer; font-family: 'Syne', sans-serif; }
+    .banner-install { background: #000; color: #34d399; }
+    .banner-close { background: rgba(0,0,0,0.2); color: #000; }
+    .portion-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .portion-label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .portion-inp { width: 70px; text-align: center; }
+    .portion-unit { font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<div class="header">
+  <h1>NutriBalance</h1>
+  <p>Tu acompañante de bienestar · 1500 cal / día 🇨🇷</p>
+</div>
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab('hoy', event)">🏠 Hoy</button>
+  <button class="tab-btn" onclick="showTab('comida', event)">🍽️ Comida</button>
+  <button class="tab-btn" onclick="showTab('ejercicio', event)">💪 Ejercicio</button>
+  <button class="tab-btn" onclick="showTab('calendario', event)">📅 Historial</button>
+</div>
+<div id="tab-hoy" class="section active">
+  <div class="card">
+    <div class="summary-grid">
+      <div class="ring-wrap">
+        <svg width="120" height="120">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="10"/>
+          <circle id="ring-circle" cx="60" cy="60" r="52" fill="none" stroke="#34d399" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 326.7"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-val" id="ring-net">0</div>
+          <div class="ring-sub">/ 1500</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="stat-box"><div class="stat-num" id="stat-consumed" style="color:#f87171">0</div><div class="stat-label">🍽️ Consumidas</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-burned" style="color:#60a5fa">0</div><div class="stat-label">🔥 Quemadas</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-remaining" style="color:#34d399">1500</div><div class="stat-label">⚡ Disponibles</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="water-header">
+      <span class="water-label">💧 Hidratación diaria</span>
+      <span class="water-count" id="water-count">0/8 vasos</span>
+    </div>
+    <div class="water-btns" id="water-btns"></div>
+    <div class="water-done" id="water-done">✅ ¡Meta de hidratación alcanzada!</div>
+  </div>
+  <div class="tip-card" id="tip-card"></div>
+  <div class="card" id="food-list-card" style="display:none">
+    <div class="card-title">🍽️ Alimentos de hoy</div>
+    <div id="food-list"></div>
+  </div>
+  <div class="card" id="ex-list-card" style="display:none">
+    <div class="card-title">🏋️ Ejercicios de hoy</div>
+    <div id="ex-list"></div>
+  </div>
+</div>
+<div id="tab-comida" class="section">
+  <div class="card">
+    <div class="card-title">🔍 Buscar alimento con IA</div>
+    <div class="search-wrap">
+      <input class="inp" id="search-input" placeholder="Ej: gallo pinto, casado, tamal, arroz..." autocomplete="off" oninput="onSearchInput()" />
+      <div class="search-loading" id="search-loading">🤖 Buscando información nutricional...</div>
+      <div class="search-results" id="search-results"></div>
+    </div>
+    <div id="search-result-detail"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">📸 Analizar foto del plato</div>
+    <input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(event)" />
+    <button class="btn btn-blue" onclick="document.getElementById('photo-input').click()">📷 Tomar o seleccionar foto</button>
+    <img id="photo-preview" class="photo-preview" alt="preview" />
+    <div class="loading" id="photo-loading">🤖 Analizando tu plato con IA...</div>
+    <div id="photo-result"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">✏️ Agregar manualmente</div>
+    <input class="inp" id="food-name" placeholder="Nombre del alimento" style="margin-bottom:10px" />
+    <div class="inp-row">
+      <input class="inp" id="food-cal" placeholder="Calorías" type="number" />
+      <button class="btn btn-green btn-sm" onclick="addManualFood()" style="margin-top:0;width:auto">+ Agregar</button>
+    </div>
+  </div>
+</div>
+<div id="tab-ejercicio" class="section">
+  <div class="card">
+    <div class="card-title">🤖 Analizar mi rutina con IA</div>
+    <textarea class="inp" id="exercise-desc" placeholder="Describe tu rutina... ej: 'Hice 3 series de 15 sentadillas, 20 abdominales, 10 flexiones y caminé 20 minutos'"></textarea>
+    <button class="btn btn-purple" onclick="analyzeExercise()">🔍 Analizar rutina</button>
+    <div class="loading" id="ex-loading">🤖 Analizando tu rutina...</div>
+    <div id="ex-result"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">⚡ Ejercicios rápidos</div>
+    <div id="quick-exercises"></div>
+  </div>
+</div>
+<div id="tab-calendario" class="section">
+  <div class="card">
+    <div class="card-title">📅 Últimos 30 días</div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-legend">
+      <span><span style="color:#34d399">■</span> Dentro del límite</span>
+      <span><span style="color:#f87171">■</span> Excedido</span>
+      <span><span style="color:rgba(255,255,255,0.2)">■</span> Sin datos</span>
+    </div>
+  </div>
+  <div class="card" id="day-detail">
+    <div class="card-title" id="detail-title">Selecciona un día</div>
+    <div id="detail-content"><div class="empty-state">Toca un día del calendario para ver el detalle.</div></div>
+  </div>
+</div>
+<div id="install-banner">
+  <p>📱 ¡Instala NutriBalance en tu teléfono!</p>
+  <div class="banner-btns">
+    <button class="banner-install" onclick="installApp()">Instalar app</button>
+    <button class="banner-close" onclick="closeBanner()">Ahora no</button>
+  </div>
+</div>
+<script>
+const DAILY_LIMIT=1500,WATER_GOAL=8,MONTHS=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const TIPS=["🇨🇷 El gallo pinto tiene aprox. 250 cal por porción — ¡perfecto para empezar el día!","💡 Come proteína en cada comida para mantener masa muscular mientras defines.","💧 El voleibol requiere buena hidratación — bebe agua antes y después.","🥚 Para recuperación, prioriza proteínas magras: pollo, atún, huevo.","⏰ Distribuye tus 1500 cal en 4-5 comidas pequeñas para energía constante.","🇨🇷 El cas, el maracuyá y la guanábana son frutas locales bajas en calorías.","🥗 Incluye verduras en cada comida — pocas calorías, muchos nutrientes.","😴 El descanso es parte del entrenamiento. Dormir bien acelera la recuperación.","🌾 La avena en el desayuno te dará energía sostenida para entrenar.","🇨🇷 El palmito, el chayote y la yuca son opciones típicas y nutritivas de Costa Rica."];
+const DEFAULT_EXERCISES=[{id:"e1",name:"Caminata suave (30 min)",cal:120,icon:"🚶‍♀️"},{id:"e2",name:"Trote ligero (20 min)",cal:160,icon:"🏃‍♀️"},{id:"e3",name:"Voleibol (45 min)",cal:200,icon:"🏐"},{id:"e4",name:"Abdominales (15 min)",cal:60,icon:"💪"},{id:"e5",name:"Sentadillas (15 min)",cal:80,icon:"🦵"},{id:"e6",name:"Flexiones (10 min)",cal:55,icon:"🤸"},{id:"e7",name:"Bandas elásticas (20 min)",cal:90,icon:"🎽"},{id:"e8",name:"Estiramiento/Yoga (20 min)",cal:50,icon:"🧘‍♀️"},{id:"e9",name:"Movilidad articular (15 min)",cal:40,icon:"🔄"}];
+const CR_SYSTEM_PROMPT=`Eres un nutricionista experto en comida costarricense y latinoamericana. Conoces muy bien los alimentos típicos de Costa Rica como: gallo pinto, casado, arroz con leche, tamales, olla de carne, chifrijo, patacones, pejibaye, cas, maracuyá, guanábana, chayote, palmito, natilla, queso turrialba, sopa negra, frijoles negros, ceviche de corvina. Siempre calcula calorías por porciones típicas costarricenses.`;
+let selectedDate=getTodayKey(),dayData=loadDay(selectedDate),customExercises=loadCustomExercises(),pendingPhotoFood=null,pendingExercise=null,pendingSearchFood=null,deferredPrompt=null,searchTimer=null;
+function getTodayKey(){return new Date().toISOString().split("T")[0];}
+function loadDay(date){try{const r=localStorage.getItem("day_"+date);return r?JSON.parse(r):{foods:[],exercises:[],water:0};}catch{return{foods:[],exercises:[],water:0};}}
+function saveDay(date,data){try{localStorage.setItem("day_"+date,JSON.stringify(data));}catch{}}
+function loadCustomExercises(){try{const r=localStorage.getItem("custom_exercises");return r?JSON.parse(r):[];}catch{return[];}}
+function saveCustomExercises(list){try{localStorage.setItem("custom_exercises",JSON.stringify(list));}catch{}}
+function showTab(id,evt){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');if(evt&&evt.target)evt.target.classList.add('active');if(id==='calendario')renderCalendar();}
+function renderAll(){const totalFood=dayData.foods.reduce((s,f)=>s+f.cal,0);const totalBurned=dayData.exercises.reduce((s,e)=>s+e.cal,0);const net=totalFood-totalBurned;const remaining=DAILY_LIMIT-net;const over=net>DAILY_LIMIT;const circ=2*Math.PI*52;const pct=Math.min(net/DAILY_LIMIT,1);const circle=document.getElementById('ring-circle');circle.style.strokeDasharray=`${circ*pct} ${circ}`;circle.style.stroke=over?'#ef4444':'#34d399';document.getElementById('ring-net').textContent=net;document.getElementById('ring-net').style.color=over?'#ef4444':'#fff';document.getElementById('stat-consumed').textContent=totalFood;document.getElementById('stat-burned').textContent=totalBurned;const remEl=document.getElementById('stat-remaining');remEl.textContent=remaining;remEl.style.color=remaining>=0?'#34d399':'#ef4444';renderWater();const fl=document.getElementById('food-list');const flCard=document.getElementById('food-list-card');fl.innerHTML='';if(dayData.foods.length>0){flCard.style.display='block';dayData.foods.forEach(f=>{fl.innerHTML+=`<div class="pill"><span>${f.source==='foto'?'📸 ':f.source==='ia'?'🤖 ':''}${f.name}</span><div style="display:flex;align-items:center;gap:10px"><span class="pill-cal" style="color:#f87171">${f.cal} cal</span><button class="pill-remove" onclick="removeFood('${f.id}')">×</button></div></div>`;});}else{flCard.style.display='none';}const el=document.getElementById('ex-list');const elCard=document.getElementById('ex-list-card');el.innerHTML='';if(dayData.exercises.length>0){elCard.style.display='block';dayData.exercises.forEach(e=>{el.innerHTML+=`<div class="pill"><span>${e.icon} ${e.name}</span><div style="display:flex;align-items:center;gap:10px"><span class="pill-cal" style="color:#60a5fa">-${e.cal} cal</span><button class="pill-remove" onclick="removeExercise('${e.id}')">×</button></div></div>`;});}else{elCard.style.display='none';}saveDay(selectedDate,dayData);}
+function renderWater(){const btns=document.getElementById('water-btns');btns.innerHTML='';for(let i=0;i<WATER_GOAL;i++){const btn=document.createElement('button');btn.className='water-btn'+(i<dayData.water?' filled':'');btn.textContent='💧';btn.onclick=()=>{dayData.water=i<dayData.water?i:i+1;renderAll();};btns.appendChild(btn);}document.getElementById('water-count').textContent=`${dayData.water}/${WATER_GOAL} vasos`;document.getElementById('water-done').style.display=dayData.water>=WATER_GOAL?'block':'none';}
+function renderQuickExercises(){const all=[...DEFAULT_EXERCISES,...customExercises];const el=document.getElementById('quick-exercises');el.innerHTML=all.map(ex=>`<div class="ex-pill"><span>${ex.icon} ${ex.name}</span><div style="display:flex;align-items:center;gap:8px"><span style="color:#60a5fa;font-weight:700;font-size:12px">-${ex.cal} cal</span><button class="ex-add-btn" onclick="addExerciseById('${ex.id||ex.name}')">+</button></div></div>`).join('');}
+function renderCalendar(){const grid=document.getElementById('cal-grid');grid.innerHTML='';for(let i=29;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=d.toISOString().split("T")[0];const status=getDayStatus(key);const isSelected=key===selectedDate;const btn=document.createElement('button');btn.className=`cal-day ${status}${isSelected?' selected':''}`;btn.innerHTML=`<span class="month-lbl">${MONTHS[d.getMonth()]}</span><span>${d.getDate()}</span>`;btn.onclick=()=>{selectedDate=key;dayData=loadDay(key);renderAll();renderCalendar();showDayDetail(key);};grid.appendChild(btn);}showDayDetail(selectedDate);}
+function showDayDetail(date){const d=loadDay(date);const f=d.foods.reduce((s,x)=>s+x.cal,0);const e=d.exercises.reduce((s,x)=>s+x.cal,0);const n=f-e;document.getElementById('detail-title').textContent=date===getTodayKey()?'📋 Hoy':`📋 ${date}`;const content=document.getElementById('detail-content');if(f===0&&e===0){content.innerHTML='<div class="empty-state">Sin registros para este día.</div>';return;}content.innerHTML=`<div class="detail-stats"><div class="stat-box"><div class="stat-num" style="color:#f87171">${f}</div><div class="stat-label">consumidas</div></div><div class="stat-box"><div class="stat-num" style="color:#60a5fa">${e}</div><div class="stat-label">quemadas</div></div><div class="stat-box"><div class="stat-num" style="color:${n<=DAILY_LIMIT?'#34d399':'#ef4444'}">${n}</div><div class="stat-label">netas</div></div><div class="stat-box"><div class="stat-num" style="color:#93c5fd">${d.water||0}/8</div><div class="stat-label">💧 vasos</div></div></div>${d.foods.map(f=>`<div class="pill"><span>${f.name}</span><span style="color:#f87171;font-weight:600">${f.cal} cal</span></div>`).join('')}${d.exercises.map(e=>`<div class="pill"><span>${e.icon} ${e.name}</span><span style="color:#60a5fa;font-weight:600">-${e.cal} cal</span></div>`).join('')}`;}
+function getDayStatus(date){try{const raw=localStorage.getItem("day_"+date);if(!raw)return"empty";const d=JSON.parse(raw);const n=d.foods.reduce((s,f)=>s+f.cal,0)-d.exercises.reduce((s,e)=>s+e.cal,0);if(n===0)return"empty";return n<=DAILY_LIMIT?"good":"over";}catch{return"empty";}}
+function onSearchInput(){const val=document.getElementById('search-input').value.trim();clearTimeout(searchTimer);document.getElementById('search-results').style.display='none';document.getElementById('search-result-detail').innerHTML='';if(val.length<2)return;searchTimer=setTimeout(()=>searchFood(val),700);}
+async function searchFood(query){document.getElementById('search-loading').style.display='block';document.getElementById('search-results').style.display='none';try{const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:CR_SYSTEM_PROMPT,messages:[{role:"user",content:`El usuario busca: "${query}"\nDevuelve SOLO un JSON válido sin backticks, lista de hasta 4 alimentos:\n[{"name":"nombre","calories":número,"protein":número,"carbs":número,"fat":número,"portion":"porción típica CR","emoji":"emoji"}]`}]})});const data=await res.json();const text=data.content?.find(b=>b.type==="text")?.text||"[]";const results=JSON.parse(text.replace(/```json|```/g,"").trim());if(!results||results.length===0){document.getElementById('search-results').innerHTML='<div class="search-item"><div class="search-item-name" style="color:var(--muted)">No se encontraron resultados</div></div>';document.getElementById('search-results').style.display='block';}else{document.getElementById('search-results').innerHTML=results.map((r,i)=>`<div class="search-item" onclick="selectSearchResult(${i})"><div class="search-item-name">${r.emoji||'🍽️'} ${r.name}</div><div class="search-item-cal">${r.calories} cal · ${r.portion}</div><div class="search-item-macros">🥩 ${r.protein}g · 🌾 ${r.carbs}g · 🥑 ${r.fat}g</div></div>`).join('');document.getElementById('search-results').style.display='block';window._searchResults=results;}}catch(e){document.getElementById('search-results').innerHTML='<div class="search-item"><div class="search-item-name" style="color:#f87171">Error al buscar.</div></div>';document.getElementById('search-results').style.display='block';}document.getElementById('search-loading').style.display='none';}
+function selectSearchResult(index){const result=window._searchResults[index];if(!result)return;pendingSearchFood=result;document.getElementById('search-results').style.display='none';document.getElementById('search-input').value=result.name;document.getElementById('search-result-detail').innerHTML=`<div class="ai-result green" style="margin-top:10px"><div class="ai-result-name">${result.emoji||'🍽️'} ${result.name}</div><div class="ai-result-cal" style="color:#34d399">${result.calories} cal</div><div style="font-size:12px;color:var(--muted);margin-top:4px">📏 Porción: ${result.portion}</div><div class="ai-result-macros"><span>🥩 ${result.protein}g</span><span>🌾 ${result.carbs}g</span><span>🥑 ${result.fat}g</span></div><div class="portion-row"><span class="portion-label">Porciones:</span><input class="inp portion-inp" id="portion-multiplier" type="number" value="1" min="0.5" max="10" step="0.5" oninput="updatePortionCalc(${result.calories})" /><span class="portion-unit">× ${result.calories} cal</span></div><div id="portion-total" style="font-size:13px;color:#34d399;margin-top:6px;font-weight:600">Total: ${result.calories} cal</div><button class="btn btn-green" onclick="addSearchFood()" style="margin-top:12px">✅ Agregar a mi registro</button></div>`;}
+function updatePortionCalc(baseCal){const mult=parseFloat(document.getElementById('portion-multiplier').value)||1;document.getElementById('portion-total').textContent=`Total: ${Math.round(baseCal*mult)} cal`;}
+function addSearchFood(){if(!pendingSearchFood)return;const mult=parseFloat(document.getElementById('portion-multiplier').value)||1;const cal=Math.round(pendingSearchFood.calories*mult);const name=mult!==1?`${pendingSearchFood.name} (×${mult})`:pendingSearchFood.name;dayData.foods.push({id:Date.now()+'',name,cal,source:'ia'});pendingSearchFood=null;document.getElementById('search-result-detail').innerHTML='';document.getElementById('search-input').value='';renderAll();showTab('hoy',{target:document.querySelectorAll('.tab-btn')[0]});document.querySelectorAll('.tab-btn')[0].classList.add('active');document.querySelectorAll('.tab-btn')[1].classList.remove('active');}
+function addManualFood(){const name=document.getElementById('food-name').value.trim();const cal=parseInt(document.getElementById('food-cal').value);if(!name||!cal)return;dayData.foods.push({id:Date.now()+'',name,cal,source:'manual'});document.getElementById('food-name').value='';document.getElementById('food-cal').value='';renderAll();}
+function removeFood(id){dayData.foods=dayData.foods.filter(f=>f.id!==id);renderAll();}
+async function handlePhoto(event){const file=event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=async(ev)=>{const base64=ev.target.result.split(",")[1];const preview=document.getElementById('photo-preview');preview.src=ev.target.result;preview.style.display='block';document.getElementById('photo-loading').style.display='block';document.getElementById('photo-result').innerHTML='';pendingPhotoFood=null;try{const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,system:CR_SYSTEM_PROMPT,messages:[{role:"user",content:[{type:"image",source:{type:"base64",media_type:file.type||"image/jpeg",data:base64}},{type:"text",text:`Analiza esta imagen. Puede ser comida costarricense. Responde SOLO JSON:\n{"name":"nombre","calories":número,"protein":número,"carbs":número,"fat":número,"tip":"consejo"}`}]}]})});const data=await res.json();const text=data.content?.find(b=>b.type==="text")?.text||"{}";const result=JSON.parse(text.replace(/```json|```/g,"").trim());pendingPhotoFood=result;document.getElementById('photo-result').innerHTML=`<div class="ai-result green"><div class="ai-result-name">🍽️ ${result.name}</div><div class="ai-result-cal" style="color:#34d399">${result.calories} cal</div><div class="ai-result-macros"><span>🥩 ${result.protein}g</span><span>🌾 ${result.carbs}g</span><span>🥑 ${result.fat}g</span></div>${result.tip?`<div class="ai-result-tip">${result.tip}</div>`:''}<button class="btn btn-green" onclick="addPhotoFood()" style="margin-top:12px">✅ Agregar</button></div>`;}catch{document.getElementById('photo-result').innerHTML='<div style="color:#f87171;font-size:13px;margin-top:10px">No se pudo analizar. Intenta de nuevo.</div>';}document.getElementById('photo-loading').style.display='none';};reader.readAsDataURL(file);}
+function addPhotoFood(){if(!pendingPhotoFood)return;dayData.foods.push({id:Date.now()+'',name:pendingPhotoFood.name,cal:pendingPhotoFood.calories,source:'foto'});pendingPhotoFood=null;document.getElementById('photo-result').innerHTML='';document.getElementById('photo-preview').style.display='none';renderAll();}
+async function analyzeExercise(){const desc=document.getElementById('exercise-desc').value.trim();if(!desc)return;document.getElementById('ex-loading').style.display='block';document.getElementById('ex-result').innerHTML='';pendingExercise=null;try{const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1000,messages:[{role:"user",content:`Eres entrenador físico. Rutina: "${desc}"\nResponde SOLO JSON:\n{"name":"nombre","calories":número,"duration":"duración","icon":"emoji","breakdown":"explicación","tip":"consejo"}`}]})});const data=await res.json();const text=data.content?.find(b=>b.type==="text")?.text||"{}";const result=JSON.parse(text.replace(/```json|```/g,"").trim());pendingExercise=result;document.getElementById('ex-result').innerHTML=`<div class="ai-result purple"><div class="ai-result-name">${result.icon} ${result.name}</div><div class="ai-result-cal" style="color:#60a5fa">-${result.calories} cal</div><div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:4px">⏱️ ${result.duration}</div><div class="ai-result-breakdown">${result.breakdown}</div>${result.tip?`<div class="ai-result-tip" style="color:#c4b5fd">${result.tip}</div>`:''}<div class="btn-row"><button class="btn btn-blue btn-sm" onclick="addExerciseToday()">➕ Solo hoy</button><button class="btn btn-purple btn-sm" onclick="saveAndAddExercise()">💾 Guardar siempre</button></div></div>`;}catch{document.getElementById('ex-result').innerHTML='<div style="color:#f87171;font-size:13px;margin-top:10px">No se pudo analizar.</div>';}document.getElementById('ex-loading').style.display='none';}
+function addExerciseById(idOrName){const all=[...DEFAULT_EXERCISES,...customExercises];const ex=all.find(e=>e.id===idOrName||e.name===idOrName);if(!ex)return;dayData.exercises.push({id:Date.now()+'',name:ex.name,cal:ex.cal,icon:ex.icon});renderAll();}
+function removeExercise(id){dayData.exercises=dayData.exercises.filter(e=>e.id!==id);renderAll();}
+function addExerciseToday(){if(!pendingExercise)return;dayData.exercises.push({id:Date.now()+'',name:pendingExercise.name,cal:pendingExercise.calories,icon:pendingExercise.icon||'🏋️'});pendingExercise=null;document.getElementById('ex-result').innerHTML='';document.getElementById('exercise-desc').value='';renderAll();}
+function saveAndAddExercise(){if(!pendingExercise)return;const newEx={id:'c_'+Date.now(),name:pendingExercise.name,cal:pendingExercise.calories,icon:pendingExercise.icon||'🏋️'};customExercises.push(newEx);saveCustomExercises(customExercises);dayData.exercises.push({id:Date.now()+'',name:newEx.name,cal:newEx.cal,icon:newEx.icon});pendingExercise=null;document.getElementById('ex-result').innerHTML='';document.getElementById('exercise-desc').value='';renderAll();renderQuickExercises();}
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;setTimeout(()=>{document.getElementById('install-banner').style.display='block';},3000);});
+function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;closeBanner();});}}
+function closeBanner(){document.getElementById('install-banner').style.display='none';}
+document.getElementById('tip-card').textContent=TIPS[Math.floor(Math.random()*TIPS.length)];
+renderAll();
+renderQuickExercises();
+if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
+```
+
